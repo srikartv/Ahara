@@ -1,0 +1,10 @@
+{
+  "description": "Track your nutrition and health risks with personalized insights and food suggestions based on your dietary habits and exercise activities.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
