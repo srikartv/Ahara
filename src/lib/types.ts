@@ -38,7 +38,10 @@ export interface FoodItem {
 export interface FoodLog {
   id: string
   user_id: string
-  food_item_id: string
+  food_id?: string
+  food_item_id?: string
+  food_name?: string
+  calories?: number
   logged_date: string
   meal_type: MealType
   servings: number
