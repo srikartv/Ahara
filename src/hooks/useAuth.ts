@@ -81,13 +81,26 @@ export function useAuth() {
   }
 
   const requestPasswordReset = async (email: string) => {
+    const clean = email.trim()
     const redirectTo = getRedirectUrl()
-    logger.info('Auth', `Requesting password reset email for ${email}`, { redirectTo })
-    const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
+    logger.info('Auth', `Checking if email exists before password reset: ${clean}`)
+
+    // Check if email actually exists in auth.users (via SQL RPC in supabase_phase1_fixes.sql)
+    const check = await supabase.rpc('check_email_exists', { lookup_email: clean })
+    if (!check.error && check.data === false) {
+      logger.warn('Auth', `Password reset blocked — unregistered email: ${clean}`)
+      return {
+        data: null,
+        error: { message: 'No account found with this email. Please check for typos or sign up.' } as any,
+      }
+    }
+
+    logger.info('Auth', `Requesting password reset email for ${clean}`, { redirectTo })
+    const { data, error } = await supabase.auth.resetPasswordForEmail(clean, {
       redirectTo,
     })
     if (error) logger.error('Auth', 'requestPasswordReset failed', error)
-    else logger.info('Auth', `Password reset email dispatched for ${email}`)
+    else logger.info('Auth', `Password reset email dispatched for ${clean}`)
     return { data, error }
   }
 

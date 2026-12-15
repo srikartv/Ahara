@@ -17,6 +17,23 @@ $$;
 REVOKE ALL ON FUNCTION public.delete_user() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.delete_user() TO authenticated;
 
+-- Verify whether an email is registered before sending a password reset link:
+CREATE OR REPLACE FUNCTION public.check_email_exists(lookup_email text)
+RETURNS boolean
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM auth.users
+    WHERE lower(email) = lower(trim(lookup_email))
+  );
+$$;
+
+REVOKE ALL ON FUNCTION public.check_email_exists(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.check_email_exists(text) TO anon, authenticated;
+
 -- Ensure users have permission to delete/update their own logs if not already set:
 DO $$
 BEGIN

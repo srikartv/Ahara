@@ -7,6 +7,14 @@ interface AuthScreenProps {
   onRecoveryComplete?: () => void
 }
 
+function formatAuthError(raw: string): string {
+  const lower = raw.toLowerCase()
+  if (lower.includes('rate limit') || lower.includes('over_email_send_rate_limit')) {
+    return 'Email sending limit reached (Supabase free tier allows ~4 emails/hour). Please wait a little while or ask the admin to temporarily disable email confirmation.'
+  }
+  return raw
+}
+
 export default function AuthScreen({ recoveryMode = false, onRecoveryComplete }: AuthScreenProps) {
   const { signIn, signUp, resendVerification, requestPasswordReset, updatePassword } = useAuth()
   const [mode, setMode] = useState<'login' | 'signup' | 'forgot' | 'recovery'>(
@@ -59,7 +67,7 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete }:
     setResending(true)
     setError('')
     const { error } = await resendVerification(email.trim())
-    if (error) setError(error.message)
+    if (error) setError(formatAuthError(error.message))
     else setMsg(`Verification email resent to ${email.trim()}. Please check your inbox and spam folder.`)
     setResending(false)
   }
@@ -79,7 +87,7 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete }:
       setLoading(true)
       const { error } = await requestPasswordReset(cleanEmail)
       if (error) {
-        setError(error.message)
+        setError(formatAuthError(error.message))
       } else {
         setMsg(
           `Password reset link sent to ${cleanEmail}! Open the link in your email to set a new password.`
@@ -129,7 +137,7 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete }:
       setLoading(true)
       const { data, error } = await signUp(cleanEmail, password)
       if (error) {
-        setError(error.message)
+        setError(formatAuthError(error.message))
       } else if (data?.user?.identities && data.user.identities.length === 0) {
         setError('An account with this email already exists. Try signing in or click "Forgot password?".')
       } else if (data?.user && !data?.session) {

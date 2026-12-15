@@ -10,8 +10,6 @@ vite.config.*.timestamp-*
 .claude-replay.*
 __figma__entrypoint__.ts
 .tmp-*
-!.env.example
-*.local
 
 logs/
 *.log
